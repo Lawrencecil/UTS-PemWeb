@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8">
+    <h2 class="text-2xl font-bold text-neutral-900 mb-6">{{ action }} Proyek</h2>
+
+    <form method="POST">
+        <div class="mb-4">
+            <label class="block text-neutral-700 text-sm font-medium mb-1.5">Judul Proyek</label>
+            <input type="text" name="title" value="{{ p.title | default('') }}"
+                   class="border rounded-xl w-full py-2.5 px-3.5 text-neutral-900 text-sm focus:outline-none focus:border-neutral-900 {% if errors.get('title') %}border-red-500{% else %}border-neutral-300{% endif %}">
+            {% if errors.get('title') %}<p class="text-red-500 text-xs mt-1">{{ errors.title }}</p>{% endif %}
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-neutral-700 text-sm font-medium mb-1.5">Deskripsi</label>
+            <textarea name="description" rows="4"
+                      class="border rounded-xl w-full py-2.5 px-3.5 text-neutral-900 text-sm focus:outline-none focus:border-neutral-900 {% if errors.get('description') %}border-red-500{% else %}border-neutral-300{% endif %}">{{ p.description | default('') }}</textarea>
+            {% if errors.get('description') %}<p class="text-red-500 text-xs mt-1">{{ errors.description }}</p>{% endif %}
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-neutral-700 text-sm font-medium mb-1.5">Teknologi (Tech Stack)</label>
+            <input type="text" name="tech_stack" placeholder="Contoh: Python, Flask, Tailwind CSS" value="{{ p.tech_stack | default('') }}"
+                   class="border rounded-xl w-full py-2.5 px-3.5 text-neutral-900 text-sm focus:outline-none focus:border-neutral-900 {% if errors.get('tech_stack') %}border-red-500{% else %}border-neutral-300{% endif %}">
+            {% if errors.get('tech_stack') %}<p class="text-red-500 text-xs mt-1">{{ errors.tech_stack }}</p>{% endif %}
+        </div>
+
+        <div class="mb-6">
+            <label class="block text-neutral-700 text-sm font-medium mb-1.5">Link Proyek / Repository (Opsional)</label>
+            <input type="text" name="link" placeholder="https://github.com/..." value="{{ p.link | default('') }}"
+                   class="border border-neutral-300 rounded-xl w-full py-2.5 px-3.5 text-neutral-900 text-sm focus:outline-none focus:border-neutral-900">
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button class="bg-neutral-900 hover:bg-neutral-700 text-white text-sm font-medium py-2.5 px-5 rounded-xl w-full transition-colors" type="submit">
+                Simpan
+            </button>
+            <a href="{{ url_for('admin') }}" class="bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-sm font-medium py-2.5 px-5 rounded-xl text-center w-full transition-colors">
+                Batal
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

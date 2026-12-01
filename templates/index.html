@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- 1. HERO SECTION + SAPAAN DINAMIS -->
+<section class="relative pb-14 sm:pb-16 pt-2 sm:pt-4 border-b border-neutral-200">
+    <!-- Dynamic Greeting Banner -->
+    <div class="mb-6 flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-md bg-neutral-900 text-white text-[11px] font-bold tracking-widest uppercase" id="dynamic-greeting">
+            WELCOME
+        </span>
+        <span class="text-xs font-medium text-neutral-500">Selamat datang di portofolio digital saya</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        
+        <!-- Kolom Kiri: Perkenalan & Tombol Aksi -->
+        <div class="lg:col-span-7 order-2 lg:order-1 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 mb-5 text-xs font-semibold tracking-wider text-neutral-900 uppercase bg-white border border-neutral-900 rounded-full shadow-[2px_2px_0px_0px_#171717]">
+                <span class="w-2 h-2 rounded-full bg-neutral-900"></span>
+                {{ profile.role or 'Web Developer & UI Designer' }}
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-neutral-900 tracking-tight leading-[1.15]">
+                {{ profile.full_name or 'Nama Lengkap Anda' }}
+            </h1>
+
+            <div class="w-16 h-1 bg-neutral-900 mt-5 mb-5 mx-auto lg:mx-0 rounded-full"></div>
+
+            <p class="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                {{ profile.bio or 'Lengkapi deskripsi singkat diri dan keahlian Anda melalui halaman Dasbor Admin.' }}
+            </p>
+
+            <div class="mt-8 flex flex-wrap justify-center lg:justify-start gap-3.5">
+                <a href="mailto:{{ profile.email or 'example@gmail.com' }}" class="px-6 py-3 rounded-xl bg-neutral-900 text-white text-sm font-semibold shadow-[3px_3px_0px_0px_#a3a3a3] hover:bg-neutral-800 hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all">
+                    Hubungi Saya
+                </a>
+                <a href="#projects" class="px-6 py-3 rounded-xl bg-white border-2 border-neutral-900 text-neutral-900 text-sm font-semibold hover:bg-neutral-900 hover:text-white transition-colors">
+                    Lihat Proyek &darr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Kolom Kanan: Bingkai Foto Profil dengan Ornamen Hitam -->
+        <div class="lg:col-span-5 order-1 lg:order-2 flex justify-center">
+            <div class="relative w-56 h-64 sm:w-64 sm:h-72 lg:w-72 lg:h-80">
+                <div class="absolute inset-0 bg-neutral-900 rounded-2xl translate-x-3 translate-y-3"></div>
+                <div class="absolute -top-3 -left-3 w-6 h-6 rounded-full bg-neutral-900 z-20 flex items-center justify-center">
+                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                </div>
+
+                <div class="relative w-full h-full bg-white border-2 border-neutral-900 rounded-2xl overflow-hidden z-10 flex items-center justify-center">
+                    {% if profile.photo %}
+                        <img src="{{ url_for('static', filename=profile.photo) }}" alt="Foto {{ profile.full_name }}" class="w-full h-full object-cover">
+                    {% else %}
+                        <div class="text-center p-6 flex flex-col items-center justify-center bg-neutral-50 w-full h-full">
+                            <div class="w-16 h-16 rounded-full bg-neutral-900 text-white flex items-center justify-center mb-3">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                            </div>
+                            <p class="text-xs font-bold text-neutral-900 uppercase tracking-wider">Foto Profil</p>
+                            <p class="text-[11px] text-neutral-500 mt-1">Unggah melalui Dasbor Admin</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="absolute -bottom-3 -left-2 z-20 bg-neutral-900 text-white text-[11px] font-bold px-3 py-1 rounded-md tracking-wider uppercase">
+                    Portofolio
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- 2. KARTU AKSI CEPAT & RIWAYAT -->
+<section id="experience" class="py-14 border-b border-neutral-200">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Panel Kiri (7 Kolom): Riwayat Pengalaman & Pendidikan -->
+        <div class="lg:col-span-7 bg-neutral-900 text-white rounded-2xl p-6 border border-neutral-800 shadow-[5px_5px_0px_0px_#d4d4d4]">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-bold tracking-widest uppercase text-neutral-400">PENGALAMAN & PENDIDIKAN</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-neutral-800 text-neutral-300 rounded border border-neutral-700">{{ experiences|length }} ITEM</span>
+            </div>
+
+            <div class="space-y-2.5">
+                {% for exp in experiences %}
+                <div class="group flex items-center justify-between p-3.5 rounded-xl bg-neutral-950/70 border border-neutral-800 hover:border-neutral-600 hover:bg-neutral-800/80 transition-all">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-white flex-shrink-0 group-hover:bg-white group-hover:text-neutral-900 transition-colors">
+                            {% if exp.category == 'Pendidikan' %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" /></svg>
+                            {% else %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                            {% endif %}
+                        </div>
+                        <div class="truncate">
+                            <p class="text-sm font-bold text-white truncate">{{ exp.title }}</p>
+                            <p class="text-xs text-neutral-400 truncate">{{ exp.organization }} &bull; <span class="text-neutral-300">{{ exp.period }}</span></p>
+                        </div>
+                    </div>
+                    <svg class="w-4 h-4 text-neutral-500 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                    </svg>
+                </div>
+                {% else %}
+                <p class="text-xs text-neutral-400 py-4">Belum ada riwayat yang ditambahkan.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Panel Kanan (5 Kolom): Kartu Download CV & Quick Links -->
+        <div class="lg:col-span-5 bg-neutral-900 text-white rounded-2xl p-6 border border-neutral-800 shadow-[5px_5px_0px_0px_#d4d4d4] flex flex-col justify-between">
+            <div>
+                <span class="text-xs font-bold tracking-widest uppercase text-neutral-400 block mb-4">CURRICULUM VITAE & AKSES</span>
+                
+                <div class="space-y-3">
+                    {% if profile.cv_file %}
+                    <a href="{{ url_for('static', filename=profile.cv_file) }}" download class="group flex items-center justify-between p-3.5 rounded-xl bg-neutral-950/80 border border-neutral-800 hover:border-neutral-600 hover:bg-neutral-800/80 transition-all">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-lg bg-neutral-800 border border-neutral-700 text-white flex items-center justify-center flex-shrink-0 group-hover:bg-white group-hover:text-neutral-900 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                            </div>
+                            <div class="truncate">
+                                <p class="text-sm font-bold text-white">Download CV Lengkap</p>
+                                <p class="text-[11px] text-neutral-400">Format PDF &bull; Siap Unduh</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0 ml-2">
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-neutral-300">PDF</span>
+                            <svg class="w-4 h-4 text-neutral-500 group-hover:text-white group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                        </div>
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('admin') if session.get('admin_logged_in') else url_for('login') }}" class="group flex items-center justify-between p-3.5 rounded-xl bg-neutral-950/80 border border-neutral-800 hover:border-neutral-600 hover:bg-neutral-800/80 transition-all">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-lg bg-neutral-800 border border-neutral-700 text-white flex items-center justify-center flex-shrink-0 group-hover:bg-white group-hover:text-neutral-900 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+                            </div>
+                            <div class="truncate">
+                                <p class="text-sm font-bold text-white">File CV (PDF)</p>
+                                <p class="text-[11px] text-neutral-400">Unggah PDF di Dasbor Admin</p>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 text-neutral-500 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                    </a>
+                    {% endif %}
+
+                    <a href="mailto:{{ profile.email or 'example@gmail.com' }}" class="group flex items-center justify-between p-3.5 rounded-xl bg-neutral-950/80 border border-neutral-800 hover:border-neutral-600 hover:bg-neutral-800/80 transition-all">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-lg bg-neutral-800 border border-neutral-700 text-white flex items-center justify-center flex-shrink-0 group-hover:bg-white group-hover:text-neutral-900 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
+                            </div>
+                            <div class="truncate">
+                                <p class="text-sm font-bold text-white">Kirim Email Langsung</p>
+                                <p class="text-[11px] text-neutral-400 truncate">{{ profile.email or 'example@gmail.com' }}</p>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 text-neutral-500 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Pill Badges Tautan Cepat -->
+            <div class="mt-5 pt-4 border-t border-neutral-800">
+                <p class="text-[11px] text-neutral-400 mb-2.5 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Tautan Cepat & Profil
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    {% if profile.github_url %}
+                    <a href="{{ profile.github_url }}" target="_blank" class="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-white hover:text-neutral-900 border border-neutral-700 text-xs font-semibold text-neutral-200 transition-colors">
+                        GitHub &nearr;
+                    </a>
+                    {% endif %}
+                    {% if profile.linkedin_url %}
+                    <a href="{{ profile.linkedin_url }}" target="_blank" class="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-white hover:text-neutral-900 border border-neutral-700 text-xs font-semibold text-neutral-200 transition-colors">
+                        LinkedIn &nearr;
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('admin') if session.get('admin_logged_in') else url_for('login') }}" class="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-white hover:text-neutral-900 border border-neutral-700 text-xs font-semibold text-neutral-200 transition-colors">
+                        Kelola Data
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- 3. BAGIAN KEAHLIAN & TEKNOLOGI -->
+<section id="skills" class="py-16 border-b border-neutral-200">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
+        <div>
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                <span class="w-2 h-2 bg-neutral-900 inline-block"></span> Kemampuan
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-neutral-900">Keahlian & Teknologi</h2>
+        </div>
+        <p class="text-sm text-neutral-500">Teknologi utama yang saya gunakan dalam pengembangan.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {% for s in skills %}
+        <div class="group bg-neutral-900 text-white border border-neutral-800 hover:border-neutral-600 rounded-xl p-4 shadow-[4px_4px_0px_0px_#d4d4d4] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-200">
+            <div class="flex items-center justify-between mb-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-white group-hover:scale-125 transition-transform"></span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700">
+                    {{ s.category }}
+                </span>
+            </div>
+            <p class="text-base font-bold text-white">{{ s.name }}</p>
+        </div>
+        {% else %}
+        <p class="col-span-full text-sm text-neutral-400">Belum ada data keahlian yang ditambahkan.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- 4. BAGIAN PROYEK PILIHAN -->
+<section id="projects" class="pt-16 pb-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
+        <div>
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                <span class="w-2 h-2 bg-neutral-900 inline-block"></span> Karya
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-neutral-900">Proyek Pilihan</h2>
+        </div>
+        <p class="text-sm text-neutral-500">Klik detail atau buka proyek untuk melihat hasil karya.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for p in projects %}
+        <div class="bg-neutral-900 text-white border border-neutral-800 hover:border-neutral-600 rounded-2xl p-6 shadow-[5px_5px_0px_0px_#d4d4d4] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all duration-200 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white text-neutral-900 text-xs font-bold">
+                        {{ "%02d"|format(loop.index) }}
+                    </span>
+                    <span class="text-[11px] font-mono text-neutral-400">PROJECT</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">{{ p.title }}</h3>
+                <p class="text-neutral-300 text-sm mb-5 leading-relaxed line-clamp-3">{{ p.description }}</p>
+            </div>
+            <div>
+                <div class="mb-5 pt-4 border-t border-neutral-800">
+                    <span class="inline-flex items-center gap-1.5 bg-neutral-800 border border-neutral-700 text-neutral-200 rounded-full px-3 py-1 text-xs font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                        {{ p.tech_stack }}
+                    </span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button type="button"
+                            onclick="openProjectModal(this)"
+                            data-title="{{ p.title }}"
+                            data-desc="{{ p.description }}"
+                            data-tech="{{ p.tech_stack }}"
+                            data-link="{{ p.link }}"
+                            class="flex-1 px-4 py-2.5 text-sm font-semibold rounded-xl bg-neutral-800 border border-neutral-700 text-white hover:bg-neutral-700 transition-colors">
+                        Detail
+                    </button>
+                    {% if p.link %}
+                    <a href="{{ p.link }}" target="_blank" class="flex-1 inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold rounded-xl bg-white text-neutral-900 hover:bg-neutral-200 transition-colors">
+                        Buka Proyek &rarr;
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-full text-center text-neutral-500 py-14 border-2 border-dashed border-neutral-300 rounded-2xl text-sm bg-white">
+            Belum ada proyek yang ditampilkan.
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- MODAL POPUP DETAIL PROYEK -->
+<div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4" onclick="if(event.target === this) closeProjectModal()">
+    <div class="bg-neutral-900 text-white border border-neutral-700 rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative">
+        <div class="flex items-center justify-between pb-4 border-b border-neutral-800">
+            <span class="text-xs font-bold uppercase tracking-widest text-neutral-400">Detail Proyek</span>
+            <button type="button" onclick="closeProjectModal()" class="w-8 h-8 rounded-lg bg-neutral-800 text-neutral-300 hover:bg-white hover:text-neutral-900 flex items-center justify-center font-bold transition-colors">
+                &times;
+            </button>
+        </div>
+        <div class="py-5">
+            <h3 id="modal-title" class="text-2xl font-bold text-white mb-3"></h3>
+            <div class="mb-4">
+                <span id="modal-tech" class="inline-block bg-neutral-800 border border-neutral-700 text-neutral-200 rounded-full px-3 py-1 text-xs font-semibold"></span>
+            </div>
+            <p id="modal-desc" class="text-sm text-neutral-300 leading-relaxed whitespace-pre-line"></p>
+        </div>
+        <div class="pt-4 border-t border-neutral-800 flex justify-end gap-3">
+            <button type="button" onclick="closeProjectModal()" class="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-200 text-sm font-semibold hover:bg-neutral-700 transition-colors">
+                Tutup
+            </button>
+            <a id="modal-link" href="#" target="_blank" class="px-5 py-2 rounded-xl bg-white text-neutral-900 text-sm font-semibold hover:bg-neutral-200 transition-colors">
+                Kunjungi Tautan &nearr;
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const hour = new Date().getHours();
+        const badge = document.getElementById('dynamic-greeting');
+        if (!badge) return;
+        if (hour < 12) badge.textContent = 'GOOD MORNING';
+        else if (hour < 18) badge.textContent = 'GOOD AFTERNOON';
+        else badge.textContent = 'GOOD EVENING';
+    })();
+
+    function openProjectModal(btn) {
+        document.getElementById('modal-title').textContent = btn.dataset.title;
+        document.getElementById('modal-desc').textContent = btn.dataset.desc;
+        document.getElementById('modal-tech').textContent = btn.dataset.tech;
+        const linkEl = document.getElementById('modal-link');
+        if (btn.dataset.link) {
+            linkEl.href = btn.dataset.link;
+            linkEl.classList.remove('hidden');
+        } else {
+            linkEl.classList.add('hidden');
+        }
+        const modal = document.getElementById('project-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeProjectModal() {
+        const modal = document.getElementById('project-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+</script>
+
+{% endblock %}

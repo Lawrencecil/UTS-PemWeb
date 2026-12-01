@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_profile.full_name if site_profile else 'Portofolio' }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-neutral-800 font-sans antialiased min-h-screen flex flex-col relative selection:bg-neutral-900 selection:text-white">
+
+    <!-- Pola Ornamen Titik Halus pada Background Putih -->
+    <div class="fixed inset-0 -z-10 h-full w-full bg-white bg-[radial-gradient(#d4d4d4_1px,transparent_1px)] [background-size:24px_24px] opacity-60 pointer-events-none"></div>
+
+    <!-- Top Status / Announcement Bar (Seperti di Video) -->
+    <div class="bg-neutral-950 text-neutral-300 text-xs border-b border-neutral-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-center sm:justify-between gap-2">
+            <div class="flex items-center gap-2 truncate">
+                <span class="relative flex h-2 w-2 flex-shrink-0">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span class="truncate font-medium">
+                    {{ site_profile.status_text if site_profile and site_profile.status_text else 'Open for Collaboration & Web Development Projects' }}
+                </span>
+            </div>
+            <span class="hidden sm:inline-block text-[11px] text-neutral-500 font-mono">PORTFOLIO.V2</span>
+        </div>
+    </div>
+
+    <!-- Navbar Hitam dengan Menu Uppercase -->
+    <nav class="bg-neutral-900/95 backdrop-blur-md text-white border-b border-neutral-800 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Brand dengan Monogram Kotak Putih -->
+                <a href="{{ url_for('index') }}" class="flex items-center gap-2.5 group">
+                    <span class="w-8 h-8 rounded-lg bg-white text-neutral-900 font-extrabold text-sm flex items-center justify-center group-hover:rotate-6 transition-transform">
+                        {{ site_profile.full_name[0]|upper if site_profile and site_profile.full_name else 'P' }}
+                    </span>
+                    <span class="font-bold text-base sm:text-lg tracking-tight text-white">
+                        Portofolio<span class="inline-block w-1.5 h-1.5 bg-white rounded-full ml-0.5"></span>
+                    </span>
+                </a>
+
+                <!-- Menu Navigasi Uppercase -->
+                <div class="flex items-center gap-4 sm:gap-7 text-xs font-semibold tracking-wider uppercase">
+                    <a href="{{ url_for('index') }}" class="relative text-neutral-300 hover:text-white py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-white hover:after:w-full after:transition-all">
+                        Beranda
+                    </a>
+                    <a href="{{ url_for('index') }}#experience" class="hidden md:inline-block relative text-neutral-300 hover:text-white py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-white hover:after:w-full after:transition-all">
+                        Riwayat
+                    </a>
+                    <a href="{{ url_for('index') }}#skills" class="hidden sm:inline-block relative text-neutral-300 hover:text-white py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-white hover:after:w-full after:transition-all">
+                        Keahlian
+                    </a>
+                    <a href="{{ url_for('index') }}#projects" class="hidden sm:inline-block relative text-neutral-300 hover:text-white py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-white hover:after:w-full after:transition-all">
+                        Proyek
+                    </a>
+
+                    {% if session.get('admin_logged_in') %}
+                        <a href="{{ url_for('admin') }}" class="px-3.5 py-1.5 rounded-lg bg-white text-neutral-900 text-xs font-bold hover:bg-neutral-200 transition-colors">
+                            Dasbor
+                        </a>
+                        <a href="{{ url_for('logout') }}" class="text-red-400 hover:text-red-300 text-xs font-bold transition-colors">
+                            Logout
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="px-4 py-1.5 rounded-lg bg-white text-neutral-900 text-xs font-bold hover:bg-neutral-200 transition-colors">
+                            Admin
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Notifikasi Flash -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-5 w-full">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="p-4 mb-4 text-sm rounded-xl border-2 {% if category == 'success' %}bg-emerald-50 border-emerald-700 text-emerald-900{% elif category == 'error' %}bg-red-50 border-red-600 text-red-800{% else %}bg-white border-neutral-900 text-neutral-900{% endif %}" role="alert">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 w-full">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer Hitam Multi-Kolom (Selaras dengan Video) -->
+    <footer class="bg-neutral-900 text-neutral-300 mt-auto border-t border-neutral-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="sm:col-span-2 md:col-span-1">
+                    <a href="{{ url_for('index') }}" class="inline-flex items-center gap-2.5 text-lg font-bold text-white tracking-tight group">
+                        <span class="w-7 h-7 rounded-lg bg-white text-neutral-900 font-bold text-xs flex items-center justify-center group-hover:rotate-6 transition-transform">
+                            {{ site_profile.full_name[0]|upper if site_profile and site_profile.full_name else 'P' }}
+                        </span>
+                        <span>
+                            {{ site_profile.full_name if site_profile else 'Portofolio' }}
+                        </span>
+                    </a>
+                    <p class="mt-3 text-xs text-neutral-400 leading-relaxed">
+                        {{ site_profile.role if site_profile else 'Web Developer' }}
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider mb-3.5">Navigasi</h3>
+                    <ul class="space-y-2 text-xs font-medium">
+                        <li><a href="{{ url_for('index') }}" class="text-neutral-400 hover:text-white transition-colors">Profil Utama</a></li>
+                        <li><a href="{{ url_for('index') }}#experience" class="text-neutral-400 hover:text-white transition-colors">Pengalaman & Pendidikan</a></li>
+                        <li><a href="{{ url_for('index') }}#skills" class="text-neutral-400 hover:text-white transition-colors">Keahlian & Teknologi</a></li>
+                        <li><a href="{{ url_for('index') }}#projects" class="text-neutral-400 hover:text-white transition-colors">Proyek Pilihan</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider mb-3.5">Dasbor & CV</h3>
+                    <ul class="space-y-2 text-xs font-medium">
+                        <li>
+                            <a href="{{ url_for('admin') if session.get('admin_logged_in') else url_for('login') }}" class="inline-flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors">
+                                View Dasbor &nearr;
+                            </a>
+                        </li>
+                        {% if site_profile and site_profile.cv_file %}
+                        <li>
+                            <a href="{{ url_for('static', filename=site_profile.cv_file) }}" target="_blank" class="inline-flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors">
+                                Download CV (PDF) &nearr;
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider mb-3.5">Terhubung</h3>
+                    <div class="flex items-center space-x-2.5">
+                        {% if site_profile and site_profile.github_url %}
+                        <a href="{{ site_profile.github_url }}" target="_blank" class="w-9 h-9 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-neutral-300 hover:bg-white hover:text-neutral-900 hover:border-white transition-colors" aria-label="GitHub">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" /></svg>
+                        </a>
+                        {% endif %}
+                        {% if site_profile and site_profile.linkedin_url %}
+                        <a href="{{ site_profile.linkedin_url }}" target="_blank" class="w-9 h-9 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-neutral-300 hover:bg-white hover:text-neutral-900 hover:border-white transition-colors" aria-label="LinkedIn">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        </a>
+                        {% endif %}
+                        {% if site_profile and site_profile.email %}
+                        <a href="mailto:{{ site_profile.email }}" class="w-9 h-9 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-neutral-300 hover:bg-white hover:text-neutral-900 hover:border-white transition-colors" aria-label="Email">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-neutral-800 flex flex-col sm:flex-row justify-between items-center text-xs text-neutral-500 gap-2">
+                <p>&copy; 2026 {{ site_profile.full_name if site_profile else 'Portofolio' }}. Hak cipta dilindungi.</p>
+                <p class="font-medium text-neutral-400">Python Flask &bull; Tailwind CSS</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
