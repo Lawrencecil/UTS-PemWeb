@@ -2,6 +2,7 @@ import os
 import time
 import shutil
 import sqlite3
+from datetime import datetime
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, flash, session, abort, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -40,7 +41,7 @@ def get_db():
 def allowed_file(filename, allowed_set):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in allowed_set
 
-# --- ROUTE MEDIA (Mendukung file bawaan Git maupun upload sementara di Vercel) ---
+# --- ROUTE MEDIA ---
 @app.route('/static/uploads/<path:filename>')
 def uploaded_media(filename):
     if os.path.exists(os.path.join(STATIC_UPLOAD_DIR, filename)):
@@ -103,6 +104,17 @@ def init_db():
         )
     ''')
 
+    cur.execute('''
+        CREATE TABLE IF NOT EXISTS message (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sender_name VARCHAR(100) NOT NULL,
+            sender_email VARCHAR(120) NOT NULL,
+            subject VARCHAR(150) DEFAULT '',
+            body TEXT NOT NULL,
+            created_at VARCHAR(50) NOT NULL
+        )
+    ''')
+
     cur.execute("PRAGMA table_info(profile)")
     columns = [row['name'] for row in cur.fetchall()]
     if 'photo' not in columns:
@@ -160,6 +172,48 @@ def index():
     conn.close()
     return render_template('index.html', profile=profile, skills=skills, experiences=experiences, projects=projects)
 
+@app.route('/contact', methods=['GET', 'POST'])
+def contact():
+    conn = get_db()
+    profile = conn.execute("SELECT * FROM profile LIMIT 1").fetchone()
+
+    if request.method == 'POST':
+        sender_name = request.form.get('sender_name', '').strip()
+        sender_email = request.form.get('sender_email', '').strip()
+        subject = request.form.get('subject', '').strip()
+        body = request.form.get('body', '').strip()
+
+        errors = {}
+        if not sender_name:
+            errors['sender_name'] = 'Nama Anda wajib diisi.'
+        if not sender_email or '@' not in sender_email:
+            errors['sender_email'] = 'Masukkan alamat email yang valid.'
+        if not body:
+            errors['body'] = 'Isi pesan tidak boleh kosong.'
+
+        if errors:
+            conn.close()
+            form_data = {
+                'sender_name': sender_name,
+                'sender_email': sender_email,
+                'subject': subject,
+                'body': body
+            }
+            return render_template('contact.html', profile=profile, errors=errors, form_data=form_data)
+
+        created_at = datetime.now().strftime('%d %b %Y, %H:%M')
+        conn.execute(
+            "INSERT INTO message (sender_name, sender_email, subject, body, created_at) VALUES (?, ?, ?, ?, ?)",
+            (sender_name, sender_email, subject or 'Tanpa Subjek', body, created_at)
+        )
+        conn.commit()
+        conn.close()
+        flash('Terima kasih! Pesan Anda berhasil dikirim.', 'success')
+        return redirect(url_for('contact'))
+
+    conn.close()
+    return render_template('contact.html', profile=profile, errors={}, form_data={})
+
 # --- ROUTES AUTENTIKASI ---
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -205,8 +259,23 @@ def admin():
     skills = conn.execute("SELECT * FROM skill").fetchall()
     experiences = conn.execute("SELECT * FROM experience ORDER BY id DESC").fetchall()
     projects = conn.execute("SELECT * FROM project ORDER BY id DESC").fetchall()
+    inbox_messages = conn.execute("SELECT * FROM message ORDER BY id DESC").fetchall()
     conn.close()
-    return render_template('admin.html', profile=profile, skills=skills, experiences=experiences, projects=projects, errors={})
+    return render_template('admin.html', profile=profile, skills=skills, experiences=experiences, projects=projects, inbox_messages=inbox_messages, errors={})
+
+@app.route('/admin/message/delete/<int:id>', methods=['POST'])
+@login_required
+def delete_message(id):
+    conn = get_db()
+    msg = conn.execute("SELECT * FROM message WHERE id = ?", (id,)).fetchone()
+    if not msg:
+        conn.close()
+        abort(404)
+    conn.execute("DELETE FROM message WHERE id = ?", (id,))
+    conn.commit()
+    conn.close()
+    flash('Pesan berhasil dihapus.', 'success')
+    return redirect(url_for('admin'))
 
 @app.route('/admin/profile', methods=['POST'])
 @login_required
@@ -269,8 +338,9 @@ def update_profile():
         skills = conn.execute("SELECT * FROM skill").fetchall()
         experiences = conn.execute("SELECT * FROM experience ORDER BY id DESC").fetchall()
         projects = conn.execute("SELECT * FROM project ORDER BY id DESC").fetchall()
+        inbox_messages = conn.execute("SELECT * FROM message ORDER BY id DESC").fetchall()
         conn.close()
-        return render_template('admin.html', profile=sticky_profile, skills=skills, experiences=experiences, projects=projects, errors=errors)
+        return render_template('admin.html', profile=sticky_profile, skills=skills, experiences=experiences, projects=projects, inbox_messages=inbox_messages, errors=errors)
 
     conn.execute('''
         UPDATE profile
