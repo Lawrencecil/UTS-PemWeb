@@ -1,23 +1,36 @@
 import os
 import time
+import shutil
 import sqlite3
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, flash, session, abort
+from flask import Flask, render_template, request, redirect, url_for, flash, session, abort, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'kunci-rahasia-portofolio-2026')
-app.config['UPLOAD_FOLDER'] = os.path.join('static', 'uploads')
 app.config['MAX_CONTENT_LENGTH'] = 8 * 1024 * 1024  # Maksimal ukuran file 8MB
 
 ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
 ALLOWED_CV_EXTENSIONS = {'pdf'}
 
-os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-os.makedirs(app.instance_path, exist_ok=True)
+IS_VERCEL = bool(os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'))
+STATIC_UPLOAD_DIR = os.path.join(app.root_path, 'static', 'uploads')
 
-DB_PATH = os.path.join(app.instance_path, 'portfolio.db')
+if IS_VERCEL:
+    UPLOAD_DIR = '/tmp/uploads'
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    DB_PATH = '/tmp/portfolio.db'
+    BUNDLED_DB = os.path.join(app.root_path, 'instance', 'portfolio.db')
+    if not os.path.exists(DB_PATH) and os.path.exists(BUNDLED_DB):
+        shutil.copy2(BUNDLED_DB, DB_PATH)
+else:
+    UPLOAD_DIR = STATIC_UPLOAD_DIR
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    os.makedirs(app.instance_path, exist_ok=True)
+    DB_PATH = os.path.join(app.instance_path, 'portfolio.db')
+
+app.config['UPLOAD_FOLDER'] = UPLOAD_DIR
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
@@ -26,6 +39,13 @@ def get_db():
 
 def allowed_file(filename, allowed_set):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in allowed_set
+
+# --- ROUTE MEDIA (Mendukung file bawaan Git maupun upload sementara di Vercel) ---
+@app.route('/static/uploads/<path:filename>')
+def uploaded_media(filename):
+    if os.path.exists(os.path.join(STATIC_UPLOAD_DIR, filename)):
+        return send_from_directory(STATIC_UPLOAD_DIR, filename)
+    return send_from_directory(UPLOAD_DIR, filename)
 
 # --- INISIALISASI DATABASE ---
 def init_db():
@@ -92,7 +112,6 @@ def init_db():
     if 'status_text' not in columns:
         cur.execute("ALTER TABLE profile ADD COLUMN status_text VARCHAR(200) DEFAULT ''")
 
-    # Akun admin bawaan
     cur.execute("SELECT COUNT(*) as total FROM user WHERE username = 'admin'")
     if cur.fetchone()['total'] == 0:
         cur.execute(
@@ -100,44 +119,12 @@ def init_db():
             ('admin', generate_password_hash('admin123'))
         )
 
-    # Baris profil kosong agar form admin menampilkan placeholder bersih
     cur.execute("SELECT * FROM profile LIMIT 1")
-    existing_profile = cur.fetchone()
-    if not existing_profile:
+    if not cur.fetchone():
         cur.execute('''
             INSERT INTO profile (full_name, role, bio, email, github_url, linkedin_url, photo, cv_file, status_text)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', ('', '', '', '', '', '', '', '', ''))
-    else:
-        # Bersihkan teks template lama yang belum diubah agar form tampil bersih dengan placeholder
-        template_defaults = {
-            'full_name': 'Nama Lengkap Anda',
-            'role': 'Web Developer & UI Designer',
-            'bio': 'Saya membangun aplikasi web modern yang bersih, cepat, dan responsif di berbagai perangkat menggunakan Python dan teknologi web terkini.',
-            'email': 'emailanda@example.com',
-            'github_url': 'https://github.com',
-            'linkedin_url': 'https://linkedin.com',
-            'status_text': 'Open for Collaboration & Web Development Projects • Portofolio 2026'
-        }
-        cleaned = {}
-        for col, default_val in template_defaults.items():
-            current_val = existing_profile[col] or ''
-            cleaned[col] = '' if current_val.strip() == default_val else current_val
-
-        cur.execute('''
-            UPDATE profile
-            SET full_name = ?, role = ?, bio = ?, email = ?, github_url = ?, linkedin_url = ?, status_text = ?
-            WHERE id = ?
-        ''', (
-            cleaned['full_name'],
-            cleaned['role'],
-            cleaned['bio'],
-            cleaned['email'],
-            cleaned['github_url'],
-            cleaned['linkedin_url'],
-            cleaned['status_text'],
-            existing_profile['id']
-        ))
 
     conn.commit()
     conn.close()
