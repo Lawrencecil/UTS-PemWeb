@@ -14,40 +14,39 @@
     <!-- Top Status / Announcement Bar -->
     <div class="bg-neutral-950 text-neutral-300 text-xs border-b border-neutral-800">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-center sm:justify-between gap-2">
-            <div class="flex items-center gap-2 truncate">
+            <div class="flex items-center gap-2 min-w-0">
                 <span class="relative flex h-2 w-2 flex-shrink-0">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <span class="truncate font-medium">
+                <span class="truncate text-[11px] sm:text-xs font-medium">
                     {{ site_profile.status_text if site_profile and site_profile.status_text else 'Open for Collaboration & Web Development Projects' }}
                 </span>
             </div>
-            <span class="hidden sm:inline-block text-[11px] text-neutral-500 font-mono">PORTFOLIO.V2</span>
+            <span class="hidden sm:inline-block text-[11px] text-neutral-500 font-mono flex-shrink-0">PORTFOLIO.V2</span>
         </div>
     </div>
 
-    <!-- Navbar Hitam dengan Menu Uppercase (Bersih tanpa tombol Admin/Dasbor/Logout) -->
+    <!-- Navbar Hitam Responsif -->
     <nav class="bg-neutral-900/95 backdrop-blur-md text-white border-b border-neutral-800 sticky top-0 z-50">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <!-- Brand dengan Monogram Kotak Putih -->
-                <a href="{{ url_for('index') }}" class="flex items-center gap-2.5 group">
-                    <span class="w-8 h-8 rounded-lg bg-white text-neutral-900 font-extrabold text-sm flex items-center justify-center group-hover:rotate-6 transition-transform">
+            <div class="flex justify-between h-16 items-center gap-4">
+                <!-- Brand dengan Monogram Kotak Putih (Terkunci 1 Baris) -->
+                <a href="{{ url_for('index') }}" class="inline-flex items-center gap-2.5 flex-shrink-0 whitespace-nowrap group">
+                    <span class="w-8 h-8 rounded-lg bg-white text-neutral-900 font-extrabold text-sm flex items-center justify-center flex-shrink-0 group-hover:rotate-6 transition-transform">
                         {{ site_profile.full_name[0]|upper if site_profile and site_profile.full_name else 'P' }}
                     </span>
-                    <span class="font-bold text-base sm:text-lg tracking-tight text-white">
+                    <span class="font-bold text-base sm:text-lg tracking-tight text-white inline-flex items-baseline whitespace-nowrap">
                         Portofolio<span class="inline-block w-1.5 h-1.5 bg-white rounded-full ml-0.5"></span>
                     </span>
                 </a>
 
-                <!-- Menu Navigasi Uppercase -->
-                <!-- Menu Navigasi Uppercase -->
-                <div class="flex items-center gap-4 sm:gap-7 text-xs font-semibold tracking-wider uppercase">
+                <!-- Menu Navigasi Desktop (Tampil di Tablet & Laptop) -->
+                <div class="hidden md:flex items-center gap-7 text-xs font-semibold tracking-wider uppercase">
                     <a href="{{ url_for('index') }}" class="relative text-neutral-300 hover:text-white py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-white hover:after:w-full after:transition-all">
                         Beranda
                     </a>
-                    <a href="{{ url_for('index') }}#experience" class="hidden md:inline-block relative text-neutral-300 hover:text-white py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-white hover:after:w-full after:transition-all">
+                    <a href="{{ url_for('index') }}#experience" class="relative text-neutral-300 hover:text-white py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-white hover:after:w-full after:transition-all">
                         Riwayat
                     </a>
                     <a href="{{ url_for('index') }}#skills" class="relative text-neutral-300 hover:text-white py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-0.5 after:bg-white hover:after:w-full after:transition-all">
@@ -60,7 +59,37 @@
                         Kontak
                     </a>
                 </div>
+
+                <!-- Tombol Menu Mobile (Hanya Tampil di HP) -->
+                <button type="button" id="mobile-menu-btn" aria-label="Buka Menu"
+                        class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-neutral-800 border border-neutral-700 text-neutral-200 hover:bg-white hover:text-neutral-900 transition-colors flex-shrink-0">
+                    <svg id="icon-menu-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
+                    <svg id="icon-menu-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
+        </div>
+
+        <!-- Dropdown Menu Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden bg-neutral-900 border-t border-neutral-800 px-4 py-3 space-y-1">
+            <a href="{{ url_for('index') }}" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors">
+                Beranda
+            </a>
+            <a href="{{ url_for('index') }}#experience" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors">
+                Riwayat
+            </a>
+            <a href="{{ url_for('index') }}#skills" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors">
+                Keahlian
+            </a>
+            <a href="{{ url_for('index') }}#projects" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors">
+                Proyek
+            </a>
+            <a href="{{ url_for('contact') }}" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors">
+                Kontak
+            </a>
         </div>
     </nav>
 
@@ -107,6 +136,7 @@
                         <li><a href="{{ url_for('index') }}#experience" class="text-neutral-400 hover:text-white transition-colors">Pengalaman & Pendidikan</a></li>
                         <li><a href="{{ url_for('index') }}#skills" class="text-neutral-400 hover:text-white transition-colors">Keahlian & Teknologi</a></li>
                         <li><a href="{{ url_for('index') }}#projects" class="text-neutral-400 hover:text-white transition-colors">Proyek Pilihan</a></li>
+                        <li><a href="{{ url_for('contact') }}" class="text-neutral-400 hover:text-white transition-colors">Hubungi Saya</a></li>
                     </ul>
                 </div>
 
@@ -156,6 +186,32 @@
             </div>
         </div>
     </footer>
+
+    <script>
+        (function() {
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const iconOpen = document.getElementById('icon-menu-open');
+            const iconClose = document.getElementById('icon-menu-close');
+
+            if (menuBtn && mobileMenu) {
+                menuBtn.addEventListener('click', function() {
+                    const isHidden = mobileMenu.classList.contains('hidden');
+                    mobileMenu.classList.toggle('hidden');
+                    iconOpen.classList.toggle('hidden', isHidden);
+                    iconClose.classList.toggle('hidden', !isHidden);
+                });
+
+                document.querySelectorAll('.mobile-nav-link').forEach(function(link) {
+                    link.addEventListener('click', function() {
+                        mobileMenu.classList.add('hidden');
+                        iconOpen.classList.remove('hidden');
+                        iconClose.classList.add('hidden');
+                    });
+                });
+            }
+        })();
+    </script>
 
 </body>
 </html>
