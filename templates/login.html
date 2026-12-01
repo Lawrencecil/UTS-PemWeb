@@ -1,37 +1,68 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="max-w-md mx-auto bg-white border border-neutral-200 rounded-2xl p-8 mt-6">
-    <h2 class="text-2xl font-bold text-center text-neutral-900 mb-1">Login Admin</h2>
-    <p class="text-sm text-center text-neutral-500 mb-6">Masuk untuk mengelola isi portofolio</p>
 
-    {% if errors.get('auth') %}
-    <div class="bg-red-50 border border-red-200 text-red-600 p-3 rounded-xl mb-4 text-sm">
-        {{ errors.auth }}
+<div class="max-w-md mx-auto my-8 sm:my-12">
+    {% if session.get('admin_logged_in') %}
+    <!-- Tampilan Saat Sudah Login: Pilihan Logout atau Masuk Dasbor -->
+    <div class="bg-white border-2 border-neutral-900 rounded-2xl p-6 sm:p-8 shadow-[5px_5px_0px_0px_#171717]">
+        <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-neutral-500">Sesi Admin Aktif</span>
+        </div>
+
+        <h1 class="text-2xl font-extrabold text-neutral-900">Anda Sudah Masuk</h1>
+        <p class="text-sm text-neutral-600 mt-2 leading-relaxed">
+            Sesi administrator Anda masih aktif. Pilih apakah ingin melanjutkan pengelolaan data di dasbor atau keluar dari sesi ini.
+        </p>
+
+        <div class="mt-7 space-y-3">
+            <a href="{{ url_for('admin') }}"
+               class="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-sm font-semibold transition-colors">
+                Buka Dasbor Admin &rarr;
+            </a>
+
+            <a href="{{ url_for('logout') }}"
+               class="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors">
+                Logout dari Admin
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <!-- Tampilan Form Login Saat Belum Masuk -->
+    <div class="bg-white border-2 border-neutral-900 rounded-2xl p-6 sm:p-8 shadow-[5px_5px_0px_0px_#171717]">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2">
+            <span class="w-2 h-2 bg-neutral-900 inline-block"></span> Area Terbatas
+        </div>
+        <h1 class="text-2xl font-extrabold text-neutral-900">Login Admin</h1>
+        <p class="text-sm text-neutral-500 mt-1 mb-6">Masukkan kredensial untuk mengelola portofolio.</p>
+
+        {% if errors.get('auth') %}
+        <div class="p-3.5 mb-5 text-xs font-semibold rounded-xl bg-red-50 border border-red-500 text-red-700">
+            {{ errors.auth }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}" class="space-y-4">
+            <div>
+                <label class="block text-neutral-700 text-sm font-medium mb-1">Username</label>
+                <input type="text" name="username" value="{{ username | default('') }}" placeholder="Masukkan username"
+                       class="border rounded-xl w-full py-2.5 px-3.5 text-sm text-neutral-900 focus:outline-none focus:border-neutral-900 {% if errors.get('username') %}border-red-500{% else %}border-neutral-300{% endif %}">
+                {% if errors.get('username') %}<p class="text-red-500 text-xs mt-1">{{ errors.username }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="block text-neutral-700 text-sm font-medium mb-1">Password</label>
+                <input type="password" name="password" placeholder="Masukkan password"
+                       class="border rounded-xl w-full py-2.5 px-3.5 text-sm text-neutral-900 focus:outline-none focus:border-neutral-900 {% if errors.get('password') %}border-red-500{% else %}border-neutral-300{% endif %}">
+                {% if errors.get('password') %}<p class="text-red-500 text-xs mt-1">{{ errors.password }}</p>{% endif %}
+            </div>
+
+            <button type="submit" class="w-full mt-2 bg-neutral-900 hover:bg-neutral-800 text-white text-sm font-semibold py-3 px-5 rounded-xl transition-colors">
+                Masuk ke Dasbor
+            </button>
+        </form>
     </div>
     {% endif %}
-
-    <form method="POST" action="{{ url_for('login') }}">
-        <div class="mb-4">
-            <label class="block text-neutral-700 text-sm font-medium mb-1.5" for="username">Username</label>
-            <input type="text" name="username" id="username" value="{{ username | default('') }}"
-                   class="border rounded-xl w-full py-2.5 px-3.5 text-neutral-900 text-sm focus:outline-none focus:border-neutral-900 {% if errors.get('username') %}border-red-500{% else %}border-neutral-300{% endif %}">
-            {% if errors.get('username') %}
-            <p class="text-red-500 text-xs mt-1">{{ errors.username }}</p>
-            {% endif %}
-        </div>
-
-        <div class="mb-6">
-            <label class="block text-neutral-700 text-sm font-medium mb-1.5" for="password">Password</label>
-            <input type="password" name="password" id="password"
-                   class="border rounded-xl w-full py-2.5 px-3.5 text-neutral-900 text-sm focus:outline-none focus:border-neutral-900 {% if errors.get('password') %}border-red-500{% else %}border-neutral-300{% endif %}">
-            {% if errors.get('password') %}
-            <p class="text-red-500 text-xs mt-1">{{ errors.password }}</p>
-            {% endif %}
-        </div>
-
-        <button class="bg-neutral-900 hover:bg-neutral-700 text-white font-medium py-2.5 px-4 rounded-xl w-full text-sm transition-colors" type="submit">
-            Masuk
-        </button>
-    </form>
 </div>
+
 {% endblock %}

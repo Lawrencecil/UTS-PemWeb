@@ -163,10 +163,10 @@ def index():
 # --- ROUTES AUTENTIKASI ---
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    if 'admin_logged_in' in session:
-        return redirect(url_for('admin'))
-
     if request.method == 'POST':
+        if 'admin_logged_in' in session:
+            return redirect(url_for('admin'))
+
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '')
 

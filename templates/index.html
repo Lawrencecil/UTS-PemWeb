@@ -13,18 +13,22 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
         
-        <!-- Kolom Kiri: Perkenalan & Tombol Aksi -->
+        <!-- Kolom Kiri: Perkenalan ("Hey, I'm [Nama]. Dreamer & [Role]") & Tombol Aksi -->
         <div class="lg:col-span-7 order-2 lg:order-1 text-center lg:text-left">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 mb-5 text-xs font-semibold tracking-wider text-neutral-900 uppercase bg-white border border-neutral-900 rounded-full shadow-[2px_2px_0px_0px_#171717]">
-                <span class="w-2 h-2 rounded-full bg-neutral-900"></span>
-                {{ profile.role or 'Web Developer & UI Designer' }}
-            </div>
-
-            <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-neutral-900 tracking-tight leading-[1.15]">
-                {{ profile.full_name or 'Nama Lengkap Anda' }}
+            <h1 class="text-3xl sm:text-5xl lg:text-[3.15rem] font-extrabold text-neutral-900 tracking-tight leading-[1.2]">
+                Hey, I'm {{ profile.full_name or 'Nama Anda' }}.
+                <span class="block mt-2">
+                    Dreamer &amp;
+                    <span class="inline-flex items-center gap-2 align-middle px-3.5 py-1.5 text-sm sm:text-base font-semibold tracking-normal text-neutral-900 bg-neutral-100 border border-neutral-300 rounded-xl shadow-[2px_2px_0px_0px_#171717] ml-1 -translate-y-0.5">
+                        <svg class="w-4 h-4 text-neutral-700 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+                        </svg>
+                        <span>{{ profile.role or 'Web Developer' }}</span>
+                    </span>
+                </span>
             </h1>
 
-            <div class="w-16 h-1 bg-neutral-900 mt-5 mb-5 mx-auto lg:mx-0 rounded-full"></div>
+            <div class="w-16 h-1 bg-neutral-900 mt-6 mb-5 mx-auto lg:mx-0 rounded-full"></div>
 
             <p class="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
                 {{ profile.bio or 'Lengkapi deskripsi singkat diri dan keahlian Anda melalui halaman Dasbor Admin.' }}
